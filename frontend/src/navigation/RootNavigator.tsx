@@ -20,6 +20,9 @@ import PaymentMethodsScreen from "../screens/PaymentMethodsScreen";
 import NotificationsScreen from "../screens/NotificationsScreen";
 import HelpCenterScreen from "../screens/HelpCenterScreen";
 import MetalRatesScreen from "../screens/MetalRatesScreen";
+import OrderHistoryScreen from "../screens/OrderHistoryScreen";
+import PrivacyPolicyScreen from "../screens/PrivacyPolicyScreen";
+import AboutScreen from "../screens/AboutScreen";
 
 const RootStack = createNativeStackNavigator<RootStackParamList>();
 
@@ -68,6 +71,9 @@ export default function RootNavigator() {
       <RootStack.Screen name="Notifications" component={NotificationsScreen} />
       <RootStack.Screen name="HelpCenter" component={HelpCenterScreen} />
       <RootStack.Screen name="MetalRates" component={MetalRatesScreen} />
+      <RootStack.Screen name="OrderHistory" component={OrderHistoryScreen} />
+      <RootStack.Screen name="PrivacyPolicy" component={PrivacyPolicyScreen} />
+      <RootStack.Screen name="About" component={AboutScreen} />
     </RootStack.Navigator>
   );
 }

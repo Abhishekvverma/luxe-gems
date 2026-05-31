@@ -46,7 +46,7 @@ const MENU_SECTIONS: MenuSection[] = [
       { icon: "person-outline", title: "Personal Details", route: "PersonalDetails" },
       { icon: "location-outline", title: "Saved Addresses", route: "SavedAddresses" },
       { icon: "card-outline", title: "Payment Methods", route: "PaymentMethods" },
-      { icon: "bag-check-outline", title: "Order History", route: null },
+      { icon: "bag-check-outline", title: "Order History", route: "OrderHistory" },
     ]
   },
   {
@@ -62,8 +62,8 @@ const MENU_SECTIONS: MenuSection[] = [
     title: "SUPPORT",
     items: [
       { icon: "help-circle-outline", title: "Help Center", route: "HelpCenter" },
-      { icon: "information-circle-outline", title: "About Swarnika", route: null },
-      { icon: "shield-checkmark-outline", title: "Privacy Policy", route: null },
+      { icon: "information-circle-outline", title: "About Swarnika", route: "About" },
+      { icon: "shield-checkmark-outline", title: "Privacy Policy", route: "PrivacyPolicy" },
     ]
   }
 ];

@@ -123,15 +123,6 @@ const cartSlice = createSlice({
   extraReducers: (builder) => {
     builder
       // Optimistic updates inside pending states
-      .addCase(addToCart.pending, (state, action) => {
-        const item = action.meta.arg;
-        const existingItem = state.cart.find((i) => i.id === item.id);
-        if (existingItem) {
-          existingItem.quantity += item.quantity;
-        } else {
-          state.cart.push(item);
-        }
-      })
       .addCase(removeFromCart.pending, (state, action) => {
         const id = action.meta.arg;
         state.cart = state.cart.filter((i) => i.id !== id);

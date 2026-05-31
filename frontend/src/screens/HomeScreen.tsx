@@ -56,7 +56,10 @@ export default function HomeScreen() {
         <View style={styles.header}>
           <View>
             <Text style={styles.greetingText}>Welcome back,</Text>
-            <Text style={styles.logoText}>SWARNIKA</Text>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+              <Text style={styles.logoText}>SWARNIKA</Text>
+              <Icon name="diamond" size={15} color="#C5A850" style={{ marginTop: 2 }} />
+            </View>
           </View>
           <View style={styles.cartButton}>
             <Icon name="bag-handle-outline" size={24} color="#1A1A1A" />
@@ -118,7 +121,10 @@ export default function HomeScreen() {
       <View style={styles.header}>
         <View>
           <Text style={[styles.greetingText, { color: colors.textSecondary }]}>Welcome back,</Text>
-          <Text style={[styles.logoText, { color: colors.text }]}>SWARNIKA</Text>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+            <Text style={[styles.logoText, { color: colors.text }]}>SWARNIKA</Text>
+            <Icon name="diamond" size={15} color="#C5A850" style={{ marginTop: 2 }} />
+          </View>
         </View>
         <TouchableOpacity
           style={[styles.cartButton, { backgroundColor: colors.card }]}

@@ -16,6 +16,7 @@ import {
 import { useNavigation } from "@react-navigation/native";
 import Feather from "react-native-vector-icons/Feather";
 import MaterialIcons from "react-native-vector-icons/MaterialIcons";
+import FontAwesome from "react-native-vector-icons/FontAwesome";
 import { Fonts } from "../constants/fonts";
 import { loginUser, loginWithGoogle } from "../firebase/auth";
 import { useTheme } from "../theme/ThemeContext";
@@ -81,19 +82,19 @@ const SigninScreen = () => {
   };
 
   return (
-    <KeyboardAvoidingView 
-      style={[styles.container, { backgroundColor: colors.background }]} 
+    <KeyboardAvoidingView
+      style={[styles.container, { backgroundColor: colors.background }]}
       behavior="padding"
     >
       <StatusBar barStyle={theme === "dark" ? "light-content" : "dark-content"} backgroundColor={colors.background} />
-      
-      <ScrollView 
+
+      <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ flexGrow: 1, justifyContent: "center", paddingVertical: 40 }}
       >
         {/* Brand Logo Header */}
         <View style={styles.brandContainer}>
-          <Text style={[styles.brandTitle, { color: colors.text }]}>L U X E  G E M S</Text>
+          <Text style={[styles.brandTitle, { color: colors.text }]}>S W A R N I K A</Text>
           <Text style={[styles.brandSubtitle, { color: colors.primary }]}>EXQUISITE JEWELLERY</Text>
         </View>
 
@@ -103,10 +104,10 @@ const SigninScreen = () => {
         </Text>
 
         {/* Email Input */}
-        <View 
+        <View
           style={[
-            styles.inputBox, 
-            { 
+            styles.inputBox,
+            {
               backgroundColor: colors.card,
               borderColor: isEmailFocused ? colors.primary : colors.border,
             }
@@ -127,10 +128,10 @@ const SigninScreen = () => {
         </View>
 
         {/* Password Input */}
-        <View 
+        <View
           style={[
-            styles.inputBox, 
-            { 
+            styles.inputBox,
+            {
               backgroundColor: colors.card,
               borderColor: isPasswordFocused ? colors.primary : colors.border,
             }
@@ -159,8 +160,8 @@ const SigninScreen = () => {
         {/* Sign In Button */}
         <TouchableOpacity
           style={[
-            styles.button, 
-            { backgroundColor: colors.text }, 
+            styles.button,
+            { backgroundColor: colors.text },
             loading && { opacity: 0.7 }
           ]}
           onPress={handleSignin}
@@ -179,10 +180,10 @@ const SigninScreen = () => {
         </View>
 
         {/* Google Sign In */}
-        <TouchableOpacity 
+        <TouchableOpacity
           style={[
-            styles.googleButton, 
-            { 
+            styles.googleButton,
+            {
               backgroundColor: colors.card,
               borderColor: colors.border,
             },
@@ -191,7 +192,7 @@ const SigninScreen = () => {
           onPress={handleGoogleSignin}
           disabled={loading}
         >
-          <MaterialIcons name="g-translate" size={20} color="#EA4335" />
+          <FontAwesome name="google" size={20} color="#EA4335" />
           <Text style={[styles.googleButtonText, { color: colors.text }]}>Sign In with Google</Text>
         </TouchableOpacity>
 
@@ -296,26 +297,26 @@ const styles = StyleSheet.create({
   link: {
     fontFamily: Fonts.bold,
   },
-  
+
   dividerRow: {
     flexDirection: "row",
     alignItems: "center",
     marginBottom: 24,
     marginTop: 10,
   },
-  
+
   dividerLine: {
     flex: 1,
     height: 1,
   },
-  
+
   dividerText: {
     marginHorizontal: 16,
     fontSize: 11,
     fontFamily: Fonts.bold,
     letterSpacing: 1,
   },
-  
+
   googleButton: {
     flexDirection: "row",
     alignItems: "center",
@@ -325,7 +326,7 @@ const styles = StyleSheet.create({
     borderRadius: 28,
     marginBottom: 24,
   },
-  
+
   googleButtonText: {
     marginLeft: 12,
     fontSize: 14,

@@ -9,20 +9,17 @@ import {
   Alert,
   TextInput,
   StatusBar,
-  PanResponder,
   Animated,
-  Dimensions,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { Ionicons } from "@expo/vector-icons";
+import { Swipeable } from "react-native-gesture-handler";
 import { RootStackParamList } from "../navigation/type";
 import { useTheme } from "../theme/ThemeContext";
 import { Fonts } from "../constants/fonts";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
 import { removeFromCart, updateQuantity } from "../store/slices/cartSlice";
-
-const { width } = Dimensions.get("window");
 
 type Props = NativeStackScreenProps<RootStackParamList, "Cart">;
 
@@ -47,62 +44,54 @@ const SwipeableCartItem: React.FC<SwipeableCartItemProps> = ({
   onDelete,
   colors,
 }) => {
-  const translateX = useRef(new Animated.Value(0)).current;
-
-  const panResponder = useRef(
-    PanResponder.create({
-      onStartShouldSetPanResponder: () => false,
-      onMoveShouldSetPanResponder: (_, gestureState) => {
-        return Math.abs(gestureState.dx) > 10 && Math.abs(gestureState.dy) < 10;
-      },
-      onPanResponderMove: (_, gestureState) => {
-        if (gestureState.dx < 0) {
-          translateX.setValue(gestureState.dx);
-        }
-      },
-      onPanResponderRelease: (_, gestureState) => {
-        if (gestureState.dx < -120) {
-          Animated.timing(translateX, {
-            toValue: -width,
-            duration: 200,
-            useNativeDriver: true,
-          }).start(() => {
-            onDelete();
-          });
-        } else {
-          Animated.spring(translateX, {
-            toValue: 0,
-            friction: 5,
-            useNativeDriver: true,
-          }).start();
-        }
-      },
-    })
-  ).current;
+  const renderRightActions = (
+    progress: Animated.AnimatedInterpolation<number>,
+    dragX: Animated.AnimatedInterpolation<number>
+  ) => {
+    return (
+      <TouchableOpacity
+        style={[
+          styles.deleteButton,
+          {
+            backgroundColor: "#E74C3C",
+          },
+        ]}
+        onPress={onDelete}
+        activeOpacity={0.8}
+      >
+        <Ionicons name="trash-outline" size={22} color="#FFF" />
+      </TouchableOpacity>
+    );
+  };
 
   return (
-    <View style={styles.swipeContainer}>
-      <View style={[styles.deleteBackground, { backgroundColor: "#E74C3C" }]}>
-        <Ionicons name="trash-outline" size={22} color="#FFF" style={styles.trashIcon} />
-      </View>
-      <Animated.View
+    <Swipeable
+      renderRightActions={renderRightActions}
+      onSwipeableOpen={(direction) => {
+        if (direction === "right") {
+          onDelete();
+        }
+      }}
+      containerStyle={styles.swipeContainer}
+      friction={2}
+      rightThreshold={40}
+    >
+      <View
         style={[
           styles.cartItem,
           {
-            transform: [{ translateX }],
             backgroundColor: colors.card,
             borderColor: colors.border,
             marginBottom: 0,
           },
         ]}
-        {...panResponder.panHandlers}
       >
         <Image source={{ uri: item.image }} style={styles.itemImage} />
         <View style={styles.itemDetails}>
           <Text style={[styles.itemName, { color: colors.text }]} numberOfLines={2}>
             {item.name}
           </Text>
-          <Text style={[styles.itemPrice, { color: colors.primary }]}>₹{item.price.toLocaleString()}</Text>
+          <Text style={[styles.itemPrice, { color: colors.primary }]}>₹{(item.price * item.quantity).toLocaleString()}</Text>
 
           <View style={styles.quantityContainer}>
             <TouchableOpacity
@@ -120,8 +109,8 @@ const SwipeableCartItem: React.FC<SwipeableCartItemProps> = ({
             </TouchableOpacity>
           </View>
         </View>
-      </Animated.View>
-    </View>
+      </View>
+    </Swipeable>
   );
 };
 
@@ -255,6 +244,25 @@ export default function CartScreen({ navigation }: Props) {
                             <Text style={[styles.applyBtnText, { color: colors.background }]}>APPLY</Text>
                         </TouchableOpacity>
                     </View>
+                    
+                    {/* Suggested Coupon Pills */}
+                    <View style={styles.couponTagsRow}>
+                      <Text style={[styles.couponTagsLabel, { color: colors.textSecondary }]}>Available Coupons: </Text>
+                      {Object.keys(VALID_COUPONS).map((code) => (
+                        <TouchableOpacity
+                          key={code}
+                          style={[styles.couponTagBtn, { borderColor: colors.primary + "60", backgroundColor: colors.primary + "0F" }]}
+                          onPress={() => {
+                            setPromoCode(code);
+                            setDiscount({ code, ...VALID_COUPONS[code] });
+                            Alert.alert("Success", `Coupon ${code} applied successfully! 🎉`);
+                          }}
+                        >
+                          <Text style={[styles.couponTagText, { color: colors.primary }]}>{code}</Text>
+                        </TouchableOpacity>
+                      ))}
+                    </View>
+
                     {discount && (
                         <View style={[styles.activePromo, { backgroundColor: colors.badgeBg, borderColor: colors.badgeBorder }]}>
                             <Text style={[styles.activePromoText, { color: colors.primary }]}>
@@ -426,6 +434,29 @@ const styles = StyleSheet.create({
       fontSize: 12,
       fontFamily: Fonts.medium,
   },
+  couponTagsRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginTop: 12,
+    flexWrap: "wrap",
+    gap: 8,
+  },
+  couponTagsLabel: {
+    fontSize: 11,
+    fontFamily: Fonts.medium,
+  },
+  couponTagBtn: {
+    borderWidth: 1,
+    borderStyle: "dashed",
+    borderRadius: 8,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+  },
+  couponTagText: {
+    fontSize: 10,
+    fontFamily: Fonts.bold,
+    letterSpacing: 0.5,
+  },
   footer: {
     padding: 20,
     borderTopWidth: 1,
@@ -483,23 +514,15 @@ const styles = StyleSheet.create({
     letterSpacing: 1,
   },
   swipeContainer: {
-    position: "relative",
     marginBottom: 16,
     borderRadius: 20,
     overflow: "hidden",
   },
-  deleteBackground: {
-    position: "absolute",
-    right: 0,
-    top: 0,
-    bottom: 0,
-    width: "100%",
+  deleteButton: {
+    width: 80,
+    height: "100%",
     justifyContent: "center",
-    alignItems: "flex-end",
-    paddingRight: 24,
+    alignItems: "center",
     borderRadius: 20,
-  },
-  trashIcon: {
-    marginRight: 10,
   },
 });

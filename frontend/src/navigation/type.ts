@@ -61,6 +61,9 @@ export type RootStackParamList = {
   Notifications: undefined;
   HelpCenter: undefined;
   MetalRates: undefined;
+  OrderHistory: undefined;
+  PrivacyPolicy: undefined;
+  About: undefined;
 };
 
 /**
