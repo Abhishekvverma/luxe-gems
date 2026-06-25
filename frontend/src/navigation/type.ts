@@ -64,6 +64,8 @@ export type RootStackParamList = {
   OrderHistory: undefined;
   PrivacyPolicy: undefined;
   About: undefined;
+  BookAppointment: { product: Product; defaultType?: "in_store" | "video_consult" | "home_try_on" | "reserve_hold" };
+  BookingHistory: undefined;
 };
 
 /**

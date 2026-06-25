@@ -51,3 +51,43 @@ export interface UserProfile {
   phoneNumber?: string;
   avatar?: string;
 }
+
+export interface Booking {
+  id?: string;
+  userId: string;
+  productId?: string;
+  productName?: string;
+  productImage?: string;
+  productPrice?: number;
+  bookingType: "in_store" | "video_consult" | "home_try_on" | "reserve_hold";
+  dateTime: string; // ISO string representation
+  status: "pending" | "confirmed" | "completed" | "cancelled";
+  notes?: string;
+  storeLocation?: string;
+  videoCallLink?: string;
+  addressDetails?: {
+    name: string;
+    phone: string;
+    address: string;
+    city: string;
+  };
+  depositPaid?: boolean;
+  depositAmount?: number;
+  razorpayOrderId?: string;
+  razorpayPaymentId?: string;
+  createdAt?: any;
+}
+
+export interface ShopConfig {
+  shopName: string;
+  shopTagline: string;
+  aboutText: string;
+  aboutQuote: string;
+  aboutAuthor: string;
+  contactEmail: string;
+  contactPhone: string;
+  primaryColor: string;
+  copyrightText: string;
+  razorpayName: string;
+  razorpayDescription: string;
+}

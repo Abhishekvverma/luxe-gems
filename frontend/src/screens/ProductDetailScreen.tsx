@@ -1,4 +1,4 @@
-import React, { useState, useContext } from "react";
+import React, { useState } from "react";
 import {
   StyleSheet,
   Text,
@@ -10,6 +10,8 @@ import {
   StatusBar,
   Share,
   Alert,
+  Modal,
+  Pressable,
 } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -51,6 +53,7 @@ const ProductDetailScreen: React.FC<Props> = ({ route, navigation }) => {
 
   const sizes = getSizesForCategory(product.category);
   const [selectedSize, setSelectedSize] = useState<string>(sizes[0] || '');
+  const [showBookingModal, setShowBookingModal] = useState<boolean>(false);
 
   const dispatch = useAppDispatch();
   const wishlist = useAppSelector((state) => state.wishlist.wishlist);
@@ -299,7 +302,15 @@ const ProductDetailScreen: React.FC<Props> = ({ route, navigation }) => {
       <View style={[styles.bottomBar, { backgroundColor: colors.card, borderTopColor: colors.border }]}>
         <View style={styles.bottomBarInner}>
           <TouchableOpacity
-            style={[styles.addButton, { backgroundColor: colors.text }]}
+            style={[styles.bookBtn, { borderColor: colors.primary }]}
+            onPress={() => setShowBookingModal(true)}
+          >
+             <Ionicons name="calendar-outline" size={18} color={colors.primary} />
+             <Text style={[styles.bookBtnText, { color: colors.primary }]}>BOOK TRY-ON</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.addButton, { backgroundColor: colors.text, marginLeft: 10 }]}
             onPress={() => {
               dispatch(
                 addToCart({
@@ -313,10 +324,95 @@ const ProductDetailScreen: React.FC<Props> = ({ route, navigation }) => {
               navigation.goBack();
             }}
           >
-            <Text style={[styles.addText, { color: colors.background }]}>ADD TO SHOPPING BAG</Text>
+            <Text style={[styles.addText, { color: colors.background }]}>ADD TO BAG</Text>
           </TouchableOpacity>
         </View>
       </View>
+      {/* Booking Selection Modal */}
+      <Modal
+        visible={showBookingModal}
+        transparent={true}
+        animationType="slide"
+        onRequestClose={() => setShowBookingModal(false)}
+      >
+        <Pressable
+          style={styles.modalOverlay}
+          onPress={() => setShowBookingModal(false)}
+        >
+          <View style={[styles.modalContent, { backgroundColor: colors.card }]}>
+            <View style={[styles.modalIndicator, { backgroundColor: colors.border }]} />
+            <Text style={[styles.modalTitle, { color: colors.text }]}>BOOK A PERSONAL EXPERIENCE</Text>
+            <Text style={[styles.modalSubtitle, { color: colors.textSecondary }]}>
+              Choose how you would like to experience this piece before purchasing
+            </Text>
+
+            <ScrollView showsVerticalScrollIndicator={false} style={styles.optionsList}>
+              {[
+                {
+                  id: "in_store" as const,
+                  title: "In-Store Try-On",
+                  desc: "Try it on at our nearest showroom with expert assistance.",
+                  icon: "storefront-outline",
+                  badge: "FREE",
+                },
+                {
+                  id: "video_consult" as const,
+                  title: "Virtual Consultation",
+                  desc: "15-min video call to view details and check the scale.",
+                  icon: "videocam-outline",
+                  badge: "FREE",
+                },
+                {
+                  id: "home_try_on" as const,
+                  title: "Home Try-On",
+                  desc: "A boutique concierge brings this design to your doorstep.",
+                  icon: "home-outline",
+                  badge: "PREMIUM",
+                },
+                {
+                  id: "reserve_hold" as const,
+                  title: "Reserve & Hold",
+                  desc: "Lock this design for 48 hours. Requires 10% refundable deposit.",
+                  icon: "lock-closed-outline",
+                  badge: "REFUNDABLE",
+                },
+              ].map((option) => (
+                <TouchableOpacity
+                  key={option.id}
+                  style={[styles.optionCard, { borderColor: colors.border }]}
+                  onPress={() => {
+                    setShowBookingModal(false);
+                    navigation.navigate("BookAppointment", {
+                      product,
+                      defaultType: option.id,
+                    });
+                  }}
+                >
+                  <View style={[styles.optionIconContainer, { backgroundColor: colors.background }]}>
+                    <Ionicons name={option.icon as any} size={22} color={colors.primary} />
+                  </View>
+                  <View style={styles.optionDetails}>
+                    <View style={styles.optionHeaderRow}>
+                      <Text style={[styles.optionTitle, { color: colors.text }]}>{option.title}</Text>
+                      <Text style={[styles.optionBadge, { color: colors.primary, borderColor: colors.primary }]}>
+                        {option.badge}
+                      </Text>
+                    </View>
+                    <Text style={[styles.optionDesc, { color: colors.textSecondary }]}>{option.desc}</Text>
+                  </View>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+
+            <TouchableOpacity
+              style={[styles.closeModalBtn, { backgroundColor: colors.background, borderColor: colors.border }]}
+              onPress={() => setShowBookingModal(false)}
+            >
+              <Text style={[styles.closeModalText, { color: colors.text }]}>CANCEL</Text>
+            </TouchableOpacity>
+          </View>
+        </Pressable>
+      </Modal>
     </SafeAreaView>
   );
 };
@@ -555,10 +651,26 @@ const styles = StyleSheet.create({
   },
   bottomBarInner: {
     flexDirection: "row",
+    alignItems: "center",
     width: "100%",
   },
-  addButton: {
+  bookBtn: {
     flex: 1,
+    height: 54,
+    borderRadius: 27,
+    borderWidth: 1.5,
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    gap: 8,
+  },
+  bookBtnText: {
+    fontSize: 11,
+    fontFamily: Fonts.bold,
+    letterSpacing: 0.5,
+  },
+  addButton: {
+    flex: 1.2,
     borderRadius: 30,
     justifyContent: "center",
     alignItems: "center",
@@ -570,9 +682,9 @@ const styles = StyleSheet.create({
     elevation: 4,
   },
   addText: {
-    fontSize: 13,
+    fontSize: 12,
     fontFamily: Fonts.bold,
-    letterSpacing: 1.5,
+    letterSpacing: 1.2,
   },
   reviewsSection: {
     marginTop: 12,
@@ -618,5 +730,98 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
     justifyContent: "space-between",
     marginTop: 4,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.5)",
+    justifyContent: "flex-end",
+  },
+  modalContent: {
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    paddingHorizontal: 20,
+    paddingTop: 12,
+    paddingBottom: 34,
+    maxHeight: "85%",
+  },
+  modalIndicator: {
+    width: 40,
+    height: 5,
+    borderRadius: 3,
+    alignSelf: "center",
+    marginBottom: 20,
+  },
+  modalTitle: {
+    fontSize: 16,
+    fontFamily: Fonts.bold,
+    letterSpacing: 2,
+    textAlign: "center",
+    marginBottom: 6,
+  },
+  modalSubtitle: {
+    fontSize: 12,
+    fontFamily: Fonts.regular,
+    textAlign: "center",
+    lineHeight: 18,
+    marginBottom: 20,
+    paddingHorizontal: 10,
+  },
+  optionsList: {
+    marginBottom: 20,
+  },
+  optionCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    padding: 16,
+    borderRadius: 20,
+    borderWidth: 1.5,
+    marginBottom: 12,
+  },
+  optionIconContainer: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    justifyContent: "center",
+    alignItems: "center",
+    marginRight: 14,
+  },
+  optionDetails: {
+    flex: 1,
+  },
+  optionHeaderRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 4,
+  },
+  optionTitle: {
+    fontSize: 14,
+    fontFamily: Fonts.bold,
+  },
+  optionBadge: {
+    fontSize: 9,
+    fontFamily: Fonts.bold,
+    borderWidth: 1,
+    borderRadius: 6,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    letterSpacing: 0.5,
+  },
+  optionDesc: {
+    fontSize: 11,
+    fontFamily: Fonts.regular,
+    lineHeight: 16,
+  },
+  closeModalBtn: {
+    height: 50,
+    borderRadius: 25,
+    justifyContent: "center",
+    alignItems: "center",
+    borderWidth: 1.5,
+  },
+  closeModalText: {
+    fontSize: 12,
+    fontFamily: Fonts.bold,
+    letterSpacing: 1.5,
   },
 });

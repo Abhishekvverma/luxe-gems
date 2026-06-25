@@ -13,9 +13,12 @@ import { useNavigation } from "@react-navigation/native";
 import { useTheme } from "../theme/ThemeContext";
 import { Fonts } from "../constants/fonts";
 
+import { useAppSelector } from "../store/hooks";
+
 export default function PrivacyPolicyScreen() {
   const navigation = useNavigation();
   const { colors, theme } = useTheme();
+  const { config } = useAppSelector((state) => state.store);
 
   const sections = [
     {
@@ -28,7 +31,7 @@ export default function PrivacyPolicyScreen() {
       icon: "card-outline",
       title: "2. Secure Transactions",
       content:
-        "Your financial security is paramount. All credit/debit card, UPI, and bank transactions are processed through highly secure, encrypted pathways governed by Razorpay and Firebase Auth. Swarnika does not store any raw credit card numbers or pin details.",
+        `Your financial security is paramount. All credit/debit card, UPI, and bank transactions are processed through highly secure, encrypted pathways governed by Razorpay and Firebase Auth. ${config.shopName} does not store any raw credit card numbers or pin details.`,
     },
     {
       icon: "shield-checkmark-outline",
@@ -69,7 +72,7 @@ export default function PrivacyPolicyScreen() {
           <Ionicons name="lock-closed" size={32} color={colors.primary} style={styles.introIcon} />
           <Text style={[styles.introTitle, { color: colors.text }]}>Your Trust is Our Heritage</Text>
           <Text style={[styles.introSubtitle, { color: colors.textSecondary }]}>
-            At Swarnika, we hold your trust and personal privacy with the same reverence as the fine gold we craft. 
+            At {config.shopName}, we hold your trust and personal privacy with the same reverence as the fine gold we craft. 
             We protect your data using industry-leading security and encryption.
           </Text>
         </View>
@@ -95,11 +98,11 @@ export default function PrivacyPolicyScreen() {
           </Text>
           <View style={styles.contactRow}>
             <Ionicons name="mail" size={14} color={colors.primary} />
-            <Text style={[styles.contactLink, { color: colors.text }]}> privacy@swarnika.com</Text>
+            <Text style={[styles.contactLink, { color: colors.text }]}> {config.contactEmail}</Text>
           </View>
           <View style={styles.contactRow}>
             <Ionicons name="call" size={14} color={colors.primary} />
-            <Text style={[styles.contactLink, { color: colors.text }]}> +91 1800 916 2222 (Toll Free)</Text>
+            <Text style={[styles.contactLink, { color: colors.text }]}> {config.contactPhone}</Text>
           </View>
         </View>
 

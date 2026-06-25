@@ -39,7 +39,7 @@ export default function HomeScreen() {
   const navigation = useNavigation<HomeScreenNavigationProp>();
   const dispatch = useAppDispatch();
   
-  const { products, categories, loading } = useAppSelector((state) => state.store);
+  const { products, categories, loading, config } = useAppSelector((state) => state.store);
   const cart = useAppSelector((state) => state.cart.cart);
   const totalItems = cart.reduce((acc, item) => acc + item.quantity, 0);
   
@@ -57,8 +57,8 @@ export default function HomeScreen() {
           <View>
             <Text style={styles.greetingText}>Welcome back,</Text>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-              <Text style={styles.logoText}>SWARNIKA</Text>
-              <Icon name="diamond" size={15} color="#C5A850" style={{ marginTop: 2 }} />
+              <Text style={styles.logoText}>{config.shopName.toUpperCase()}</Text>
+              <Icon name="diamond" size={15} color={colors.primary} style={{ marginTop: 2 }} />
             </View>
           </View>
           <View style={styles.cartButton}>
@@ -122,8 +122,8 @@ export default function HomeScreen() {
         <View>
           <Text style={[styles.greetingText, { color: colors.textSecondary }]}>Welcome back,</Text>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-            <Text style={[styles.logoText, { color: colors.text }]}>SWARNIKA</Text>
-            <Icon name="diamond" size={15} color="#C5A850" style={{ marginTop: 2 }} />
+            <Text style={[styles.logoText, { color: colors.text }]}>{config.shopName.toUpperCase()}</Text>
+            <Icon name="diamond" size={15} color={colors.primary} style={{ marginTop: 2 }} />
           </View>
         </View>
         <TouchableOpacity
@@ -132,7 +132,7 @@ export default function HomeScreen() {
         >
           <Icon name="bag-handle-outline" size={24} color={colors.text} />
           {totalItems > 0 && (
-            <View style={styles.badgeContainer}>
+            <View style={[styles.badgeContainer, { backgroundColor: colors.primary }]}>
               <Text style={styles.badgeText}>
                 {totalItems > 99 ? "99+" : totalItems}
               </Text>
@@ -242,9 +242,9 @@ export default function HomeScreen() {
         {/* Special Offers Section */}
         <View style={styles.offersContainer}>
            <View style={styles.offerCard}>
-              <Text style={styles.offerTitle}>Special Promo</Text>
+              <Text style={[styles.offerTitle, { color: colors.primary }]}>Special Promo</Text>
               <Text style={styles.offerDesc}>Get 15% off on your first gold purchase.</Text>
-              <TouchableOpacity style={styles.offerBtn} onPress={() => {}}>
+              <TouchableOpacity style={[styles.offerBtn, { backgroundColor: colors.primary }]} onPress={() => {}}>
                   <Text style={styles.offerBtnText}>Claim Voucher</Text>
               </TouchableOpacity>
            </View>

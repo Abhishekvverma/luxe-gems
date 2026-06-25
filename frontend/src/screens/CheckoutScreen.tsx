@@ -40,6 +40,7 @@ export default function CheckoutScreen({ navigation }: Props) {
   const cart = useAppSelector((state) => state.cart.cart);
   const totalItems = cart.reduce((acc, item) => acc + item.quantity, 0);
   const { user } = useAppSelector((state) => state.auth);
+  const { config } = useAppSelector((state) => state.store);
 
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -167,12 +168,12 @@ export default function CheckoutScreen({ navigation }: Props) {
         const isSimulatedOrder = orderId.startsWith("order_mock_");
 
         const razorpayOptions: any = {
-          description: "Swarnika Jewelry Order Payment",
+          description: config.razorpayDescription,
           image: "https://i.imgur.com/3g7nmJC.png",
           currency: "INR",
           key: razorpayKey,
           amount: String(total * 100), // Razorpay expects amount in paise
-          name: "Swarnika Jewelry",
+          name: config.razorpayName,
           prefill: {
             email: user.email || "",
             contact: phone.trim(),

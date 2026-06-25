@@ -19,12 +19,14 @@ import { Fonts } from "../constants/fonts";
 import { registerUser, loginWithGoogle } from "../firebase/auth";
 import { createUserProfile } from "../firebase/firestore";
 import { useTheme } from "../theme/ThemeContext";
+import { useAppSelector } from "../store/hooks";
 
 const { height } = Dimensions.get("window");
 
 const SignupScreen = () => {
   const navigation = useNavigation<any>();
   const { colors, theme } = useTheme();
+  const { config } = useAppSelector((state) => state.store);
 
   const [isVisible, setIsVisible] = useState(false);
   const [username, setUsername] = useState("");
@@ -103,13 +105,13 @@ const SignupScreen = () => {
       >
         {/* Brand Logo Header */}
         <View style={styles.brandContainer}>
-          <Text style={[styles.brandTitle, { color: colors.text }]}>S W A R N I K A</Text>
-          <Text style={[styles.brandSubtitle, { color: colors.primary }]}>EXQUISITE JEWELLERY</Text>
+          <Text style={[styles.brandTitle, { color: colors.text }]}>{config.shopName.split("").join(" ").toUpperCase()}</Text>
+          <Text style={[styles.brandSubtitle, { color: colors.primary }]}>{config.shopTagline.toUpperCase()}</Text>
         </View>
 
         <Text style={[styles.title, { color: colors.text }]}>Create Account</Text>
         <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-          Create an account to begin your journey with Swarnika fine gold and diamond collections.
+          Create an account to begin your journey with {config.shopName} fine gold and diamond collections.
         </Text>
 
         {/* Username Input */}

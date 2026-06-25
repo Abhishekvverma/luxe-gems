@@ -13,16 +13,18 @@ import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import { useTheme } from "../theme/ThemeContext";
 import { Fonts } from "../constants/fonts";
+import { useAppSelector } from "../store/hooks";
 
 export default function AboutScreen() {
   const navigation = useNavigation();
   const { colors, theme } = useTheme();
+  const { config } = useAppSelector((state) => state.store);
 
   const brandValues = [
     {
       icon: "ribbon-outline",
       title: "916 BIS Hallmark",
-      desc: "Every single speck of gold used in Swarnika jewelry is 100% hallmarked, certifying its exact purity index (22 Karat or 18 Karat).",
+      desc: `Every single speck of gold used in ${config.shopName} jewelry is 100% hallmarked, certifying its exact purity index (22 Karat or 18 Karat).`,
     },
     {
       icon: "diamond-outline",
@@ -57,7 +59,7 @@ export default function AboutScreen() {
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Ionicons name="arrow-back" size={20} color={colors.text} />
         </TouchableOpacity>
-        <Text style={[styles.headerTitle, { color: colors.text }]}>ABOUT SWARNIKA</Text>
+        <Text style={[styles.headerTitle, { color: colors.text }]}>ABOUT {config.shopName.toUpperCase()}</Text>
         <View style={styles.backBtn} />
       </View>
 
@@ -67,28 +69,24 @@ export default function AboutScreen() {
           <View style={[styles.logoContainer, { backgroundColor: "#60121F" }]}>
             <Image source={require("../assets/adaptive-icon.png")} style={styles.logoImage} resizeMode="contain" />
           </View>
-          <Text style={[styles.brandTitle, { color: colors.text }]}>SWARNIKA</Text>
-          <Text style={[styles.brandSubtitle, { color: colors.primary }]}>HERITAGE FINERY · PURE GOLD</Text>
+          <Text style={[styles.brandTitle, { color: colors.text }]}>{config.shopName.toUpperCase()}</Text>
+          <Text style={[styles.brandSubtitle, { color: colors.primary }]}>{config.shopTagline.toUpperCase()}</Text>
         </View>
 
         {/* Narrative Heritage Story */}
         <View style={styles.narrativeSection}>
           <Text style={[styles.narrativeHeader, { color: colors.text }]}>The Legacy of Pure Devotion</Text>
           <Text style={[styles.narrativeText, { color: colors.textSecondary }]}>
-            Swarnika was conceived from a sacred quest: to revive the legendary, meticulous craftsmanship of pure Indian bridal and fine jewelry. 
-            We believe that an ornament is not a mere item of luxury. It is a living, breathing artifact of family legacy, carrying within it the stories of generations, blessings of elders, and the warmth of unions.
-          </Text>
-          <Text style={[styles.narrativeText, { color: colors.textSecondary }]}>
-            Every custom necklace, royal choker, and diamond solitaire ring in our atelier is sculpted by hand under the guidance of generational goldsmiths, marrying classic grandeur with modern, minimalist sophistication.
+            {config.aboutText}
           </Text>
         </View>
 
         {/* Luxury Brand Quote Block */}
         <View style={[styles.quoteCard, { borderColor: colors.primary }]}>
           <Text style={[styles.quoteText, { color: colors.text }]}>
-            "Gold is the physical inheritance of memories and love. At Swarnika, we do not build for seasons; we forge forever."
+            "{config.aboutQuote}"
           </Text>
-          <Text style={[styles.quoteAuthor, { color: colors.primary }]}>— Swarnika Atelier</Text>
+          <Text style={[styles.quoteAuthor, { color: colors.primary }]}>{config.aboutAuthor}</Text>
         </View>
 
         {/* Brand Values / Grid */}
@@ -118,7 +116,7 @@ export default function AboutScreen() {
           ))}
         </View>
 
-        <Text style={styles.copyrightText}>© 2026 Swarnika Private Ltd. All Rights Reserved.</Text>
+        <Text style={styles.copyrightText}>{config.copyrightText}</Text>
       </ScrollView>
     </SafeAreaView>
   );

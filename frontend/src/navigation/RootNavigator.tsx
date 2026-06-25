@@ -23,6 +23,9 @@ import MetalRatesScreen from "../screens/MetalRatesScreen";
 import OrderHistoryScreen from "../screens/OrderHistoryScreen";
 import PrivacyPolicyScreen from "../screens/PrivacyPolicyScreen";
 import AboutScreen from "../screens/AboutScreen";
+import BookAppointmentScreen from "../screens/BookAppointmentScreen";
+import BookingHistoryScreen from "../screens/BookingHistoryScreen";
+
 
 const RootStack = createNativeStackNavigator<RootStackParamList>();
 
@@ -74,6 +77,8 @@ export default function RootNavigator() {
       <RootStack.Screen name="OrderHistory" component={OrderHistoryScreen} />
       <RootStack.Screen name="PrivacyPolicy" component={PrivacyPolicyScreen} />
       <RootStack.Screen name="About" component={AboutScreen} />
+      <RootStack.Screen name="BookAppointment" component={BookAppointmentScreen} />
+      <RootStack.Screen name="BookingHistory" component={BookingHistoryScreen} />
     </RootStack.Navigator>
   );
 }

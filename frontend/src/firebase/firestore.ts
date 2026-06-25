@@ -9,10 +9,11 @@ import {
   query,
   where,
   getCountFromServer,
-  getDoc
+  getDoc,
+  orderBy
 } from "firebase/firestore";
 import app  from "./config";
-import { Product, Order, Category, Banner, UserProfile } from "./types";
+import { Product, Order, Category, Banner, UserProfile, Booking, ShopConfig } from "./types";
 
 const db = getFirestore(app);
 
@@ -84,6 +85,48 @@ export const getUserProfile = async (userId: string): Promise<UserProfile | null
 // Update User Profile Data
 export const updateUserProfile = async (userId: string, data: Partial<UserProfile>): Promise<void> => {
   await setDoc(doc(db, "users", userId), data, { merge: true });
+};
+
+// Create Booking
+export const createBooking = async (booking: Booking): Promise<void> => {
+  await addDoc(collection(db, "bookings"), {
+    ...booking,
+    createdAt: serverTimestamp(),
+  });
+};
+
+// Get User Bookings
+export const getUserBookings = async (userId: string): Promise<Booking[]> => {
+  const q = query(
+    collection(db, "bookings"),
+    where("userId", "==", userId),
+    orderBy("dateTime", "desc")
+  );
+  const snapshot = await getDocs(q);
+  return snapshot.docs.map(doc => ({
+    id: doc.id,
+    ...doc.data(),
+  })) as Booking[];
+};
+
+// Cancel Booking
+export const cancelBooking = async (bookingId: string): Promise<void> => {
+  const docRef = doc(db, "bookings", bookingId);
+  await setDoc(docRef, { status: "cancelled" }, { merge: true });
+};
+
+// Get Shop Dynamic Configuration
+export const getShopConfig = async (): Promise<ShopConfig | null> => {
+  try {
+    const docRef = doc(db, "settings", "shop_config");
+    const docSnap = await getDoc(docRef);
+    if (docSnap.exists()) {
+      return docSnap.data() as ShopConfig;
+    }
+  } catch (error) {
+    console.error("Error fetching shop config from Firestore:", error);
+  }
+  return null;
 };
 
 export { db };

@@ -63,13 +63,13 @@ export const loginWithGoogle = async (): Promise<User> => {
   if (Platform.OS !== "web") {
     try {
       console.log("[Google Auth] Starting Real Google Sign-in native flow...");
-      
+
       // Ensure Google Play Services are available
       await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
-      
+
       // Trigger native Google accounts sheet
       const signInResult = await GoogleSignin.signIn();
-      
+
       // Extract the ID Token
       const idToken = signInResult.data?.idToken;
       if (!idToken) {
@@ -77,14 +77,14 @@ export const loginWithGoogle = async (): Promise<User> => {
           "No ID Token returned from Google Sign-In SDK. Make sure you have set a valid EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID in your .env file."
         );
       }
-      
+
       // Exchange Google ID Token for Firebase Credential
       const credential = GoogleAuthProvider.credential(idToken);
-      
+
       // Sign in to Firebase with the credential
       const userCredential = await signInWithCredential(auth, credential);
       console.log("[Google Auth] Signed in successfully with Firebase via Google Sign-In!");
-      
+
       return userCredential.user;
     } catch (error: any) {
       console.error("[Google Auth] Real Native Sign-In failed:", error);

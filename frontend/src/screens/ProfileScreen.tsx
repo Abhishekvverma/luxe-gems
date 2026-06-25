@@ -47,6 +47,7 @@ const MENU_SECTIONS: MenuSection[] = [
       { icon: "location-outline", title: "Saved Addresses", route: "SavedAddresses" },
       { icon: "card-outline", title: "Payment Methods", route: "PaymentMethods" },
       { icon: "bag-check-outline", title: "Order History", route: "OrderHistory" },
+      { icon: "calendar-outline", title: "My Appointments & Bookings", route: "BookingHistory" },
     ]
   },
   {
