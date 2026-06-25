@@ -101,7 +101,7 @@ const Table = styled.table`
   }
 
   th {
-    background: rgba(255, 255, 255, 0.02);
+    background: ${({ theme }) => theme.colors.tableHeaderBg};
     color: ${({ theme }) => theme.colors.textMuted};
     font-weight: 500;
   }

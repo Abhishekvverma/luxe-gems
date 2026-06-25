@@ -244,7 +244,7 @@ const ImagePreview = styled.div`
   height: 50px;
   border-radius: 8px;
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.05);
+  background: ${({ theme }) => theme.colors.badgeBg};
   border: 1px solid ${({ theme }) => theme.colors.border};
   display: flex;
   align-items: center;

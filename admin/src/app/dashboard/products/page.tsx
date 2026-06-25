@@ -265,9 +265,9 @@ export default function ProductsPage() {
                       <ProductImage src={p.image} alt={p.name} />
                       <div>
                         <ProductName>{p.name}</ProductName>
-                        <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.5)', marginTop: '4px' }}>
+                        <ProductMeta>
                           {p.weight ? `${p.weight}g • ${p.purity}` : 'Details M/A'}
-                        </div>
+                        </ProductMeta>
                       </div>
                     </ProductInfo>
                   </td>
@@ -350,7 +350,7 @@ const AddButton = styled.button<{ $cancel?: boolean }>`
   &:hover {
     transform: translateY(-2px);
     ${({ $cancel, theme }) => $cancel ? `
-      color: ${theme.colors.white};
+      color: ${theme.colors.text};
       border-color: ${theme.colors.textMuted};
     ` : `
       box-shadow: 0 6px 20px rgba(212,175,55,0.4);
@@ -378,11 +378,11 @@ const SearchWrapper = styled.div`
 
 const SearchInput = styled.input`
   padding: 10px 16px 10px 40px;
-  background: rgba(255,255,255,0.02);
+  background: ${({ theme }) => theme.colors.inputBg};
   border: 1px solid ${({ theme }) => theme.colors.border};
   border-radius: ${({ theme }) => theme.borderRadius.md};
   font-size: 14px;
-  color: ${({ theme }) => theme.colors.textMuted};
+  color: ${({ theme }) => theme.colors.text};
   font-family: inherit;
   width: 250px;
   transition: all 0.2s;
@@ -390,7 +390,7 @@ const SearchInput = styled.input`
   &:focus {
     outline: none;
     border-color: ${({ theme }) => theme.colors.primary};
-    background: rgba(255,255,255,0.05);
+    background: ${({ theme }) => theme.colors.hoverBg};
   }
 
   &::placeholder {
@@ -435,28 +435,28 @@ const Label = styled.label`
 
 const Input = styled.input`
   padding: 12px 16px;
-  background: rgba(255,255,255,0.02);
+  background: ${({ theme }) => theme.colors.inputBg};
   border: 1px solid ${({ theme }) => theme.colors.border};
   border-radius: ${({ theme }) => theme.borderRadius.md};
   font-size: 14px;
-  color: ${({ theme }) => theme.colors.textMuted};
+  color: ${({ theme }) => theme.colors.text};
   font-family: inherit;
   transition: all 0.2s;
 
   &:focus {
     outline: none;
     border-color: ${({ theme }) => theme.colors.primary};
-    background: rgba(255,255,255,0.05);
+    background: ${({ theme }) => theme.colors.hoverBg};
   }
 `;
 
 const TextArea = styled.textarea`
   padding: 12px 16px;
-  background: rgba(255,255,255,0.02);
+  background: ${({ theme }) => theme.colors.inputBg};
   border: 1px solid ${({ theme }) => theme.colors.border};
   border-radius: ${({ theme }) => theme.borderRadius.md};
   font-size: 14px;
-  color: ${({ theme }) => theme.colors.textMuted};
+  color: ${({ theme }) => theme.colors.text};
   font-family: inherit;
   transition: all 0.2s;
   resize: vertical;
@@ -465,22 +465,22 @@ const TextArea = styled.textarea`
   &:focus {
     outline: none;
     border-color: ${({ theme }) => theme.colors.primary};
-    background: rgba(255,255,255,0.05);
+    background: ${({ theme }) => theme.colors.hoverBg};
   }
 `;
 
 const Select = styled.select`
   padding: 12px 16px;
-  background: rgba(255,255,255,0.02);
+  background: ${({ theme }) => theme.colors.inputBg};
   border: 1px solid ${({ theme }) => theme.colors.border};
   border-radius: ${({ theme }) => theme.borderRadius.md};
   font-size: 14px;
-  color: ${({ theme }) => theme.colors.textMuted};
+  color: ${({ theme }) => theme.colors.text};
   font-family: inherit;
   
   option {
     background: ${({ theme }) => theme.colors.surface};
-    color: ${({ theme }) => theme.colors.textMuted};
+    color: ${({ theme }) => theme.colors.text};
   }
 
   &:focus {
@@ -566,10 +566,11 @@ const Table = styled.table`
     text-align: left;
     border-bottom: 1px solid ${({ theme }) => theme.colors.border};
     font-size: 14px;
+    color: ${({ theme }) => theme.colors.text};
   }
 
   th {
-    background: rgba(255,255,255,0.02);
+    background: ${({ theme }) => theme.colors.tableHeaderBg};
     color: ${({ theme }) => theme.colors.textMuted};
     font-weight: 500;
     text-transform: uppercase;
@@ -582,7 +583,7 @@ const Table = styled.table`
   }
 
   tbody tr:hover {
-    background: rgba(255,255,255,0.01);
+    background: ${({ theme }) => theme.colors.hoverBg};
   }
 `;
 
@@ -602,22 +603,28 @@ const ProductImage = styled.img`
 
 const ProductName = styled.strong`
   font-weight: 500;
-  color: ${({ theme }) => theme.colors.textMuted};
+  color: ${({ theme }) => theme.colors.text};
   display: block;
 `;
 
+const ProductMeta = styled.div`
+  font-size: 12px;
+  color: ${({ theme }) => theme.colors.textMuted};
+  margin-top: 4px;
+`;
+
 const CategoryBadge = styled.span`
-  background: rgba(255,255,255,0.05);
+  background: ${({ theme }) => theme.colors.badgeBg};
   color: ${({ theme }) => theme.colors.textMuted};
   padding: 4px 10px;
   border-radius: 12px;
   font-size: 12px;
   font-weight: 500;
-  border: 1px solid rgba(255,255,255,0.1);
+  border: 1px solid ${({ theme }) => theme.colors.badgeBorder};
 `;
 
 const StatusBadge = styled.span<{ $popular?: boolean }>`
-  background: ${({ $popular, theme }) => $popular ? 'rgba(212,175,55,0.15)' : 'rgba(255,255,255,0.05)'};
+  background: ${({ $popular, theme }) => $popular ? 'rgba(212,175,55,0.15)' : theme.colors.badgeBg};
   color: ${({ $popular, theme }) => $popular ? theme.colors.primary : theme.colors.textMuted};
   padding: 4px 10px;
   border-radius: 12px;
@@ -650,9 +657,9 @@ const IconButton = styled.button<{ $danger?: boolean }>`
   transition: all 0.2s;
 
   &:hover {
-    background: ${({ $danger }) => $danger ? 'rgba(248,113,113,0.1)' : 'rgba(255,255,255,0.05)'};
-    border-color: ${({ $danger }) => $danger ? 'rgba(248,113,113,0.2)' : 'rgba(255,255,255,0.1)'};
-    color: ${({ $danger, theme }) => $danger ? theme.colors.danger : theme.colors.white};
+    background: ${({ $danger, theme }) => $danger ? 'rgba(248,113,113,0.1)' : theme.colors.badgeBg};
+    border-color: ${({ $danger, theme }) => $danger ? 'rgba(248,113,113,0.2)' : theme.colors.badgeBorder};
+    color: ${({ $danger, theme }) => $danger ? theme.colors.danger : theme.colors.text};
   }
 `;
 

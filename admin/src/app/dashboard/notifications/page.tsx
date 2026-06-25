@@ -227,7 +227,7 @@ const Input = styled.input`
   padding: 12px 16px;
   border: 1px solid ${({ theme }) => theme.colors.border};
   border-radius: ${({ theme }) => theme.borderRadius.md};
-  background: rgba(255, 255, 255, 0.02);
+  background: ${({ theme }) => theme.colors.inputBg};
   color: ${({ theme }) => theme.colors.text};
   font-size: 15px;
 
@@ -242,7 +242,7 @@ const TextArea = styled.textarea`
   padding: 12px 16px;
   border: 1px solid ${({ theme }) => theme.colors.border};
   border-radius: ${({ theme }) => theme.borderRadius.md};
-  background: rgba(255, 255, 255, 0.02);
+  background: ${({ theme }) => theme.colors.inputBg};
   color: ${({ theme }) => theme.colors.text};
   font-size: 15px;
   resize: vertical;

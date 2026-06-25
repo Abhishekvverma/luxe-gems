@@ -1,11 +1,12 @@
 'use client';
 
 import React, { useState } from 'react';
-import styled from 'styled-components';
+import styled, { ThemeProvider } from 'styled-components';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import { auth, db } from '@/firebase/config';
 import { useRouter } from 'next/navigation';
 import { doc, getDoc } from 'firebase/firestore';
+import { darkTheme } from '@/styles/theme';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -54,55 +55,58 @@ export default function LoginPage() {
   };
 
   return (
-    <PageWrapper>
-      <BackgroundImage />
-      <Overlay />
-      
-      <GlassContainer>
-        <LoginBox animation="slideUp">
-          <LogoArea>
-            <LogoIcon>✨</LogoIcon>
-            <Title>Swarnika</Title>
-            <Subtitle>Admin Portal</Subtitle>
-          </LogoArea>
-          
-          {error ? <ErrorMessage>{error}</ErrorMessage> : null}
-          
-          <Form onSubmit={handleLogin}>
-            <FormGroup>
-              <Input 
-                type="email" 
-                value={email} 
-                onChange={(e) => setEmail(e.target.value)} 
-                placeholder="Email Address"
-                required
-              />
-            </FormGroup>
+    <ThemeProvider theme={darkTheme}>
+      <PageWrapper>
+        <BackgroundImage />
+        <Overlay />
+        
+        <GlassContainer>
+          <LoginBox animation="slideUp">
+            <LogoArea>
+              <LogoIcon>✨</LogoIcon>
+              <Title>Swarnika</Title>
+              <Subtitle>Admin Portal</Subtitle>
+            </LogoArea>
             
-            <FormGroup>
-              <Input 
-                type="password" 
-                value={password} 
-                onChange={(e) => setPassword(e.target.value)} 
-                placeholder="Password"
-                required
-              />
-            </FormGroup>
+            {error ? <ErrorMessage>{error}</ErrorMessage> : null}
             
-            <LoginButton type="submit" disabled={loading}>
-              {loading ? (
-                <Spinner />
-              ) : (
-                'Sign In securely'
-              )}
-            </LoginButton>
-            <SupportText>Authorized personnel only.</SupportText>
-          </Form>
-        </LoginBox>
-      </GlassContainer>
-    </PageWrapper>
+            <Form onSubmit={handleLogin}>
+              <FormGroup>
+                <Input 
+                  type="email" 
+                  value={email} 
+                  onChange={(e) => setEmail(e.target.value)} 
+                  placeholder="Email Address"
+                  required
+                />
+              </FormGroup>
+              
+              <FormGroup>
+                <Input 
+                  type="password" 
+                  value={password} 
+                  onChange={(e) => setPassword(e.target.value)} 
+                  placeholder="Password"
+                  required
+                />
+              </FormGroup>
+              
+              <LoginButton type="submit" disabled={loading}>
+                {loading ? (
+                  <Spinner />
+                ) : (
+                  'Sign In securely'
+                )}
+              </LoginButton>
+              <SupportText>Authorized personnel only.</SupportText>
+            </Form>
+          </LoginBox>
+        </GlassContainer>
+      </PageWrapper>
+    </ThemeProvider>
   );
 }
+
 
 // STYLED COMPONENTS
 

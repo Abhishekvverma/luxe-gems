@@ -25,6 +25,42 @@ export default function OrdersPage() {
   const [loading, setLoading] = useState(true);
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
+  const [newOrderIds, setNewOrderIds] = useState<string[]>([]);
+  const isInitialLoad = React.useRef(true);
+
+  const playNotificationSound = () => {
+    try {
+      const AudioContext = window.AudioContext || (window as any).webkitAudioContext;
+      if (!AudioContext) return;
+      const ctx = new AudioContext();
+      
+      // First tone (D5)
+      const osc1 = ctx.createOscillator();
+      const gain1 = ctx.createGain();
+      osc1.type = 'sine';
+      osc1.frequency.setValueAtTime(587.33, ctx.currentTime);
+      gain1.gain.setValueAtTime(0.15, ctx.currentTime);
+      gain1.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
+      osc1.connect(gain1);
+      gain1.connect(ctx.destination);
+      osc1.start();
+      osc1.stop(ctx.currentTime + 0.15);
+
+      // Second tone (A5)
+      const osc2 = ctx.createOscillator();
+      const gain2 = ctx.createGain();
+      osc2.type = 'sine';
+      osc2.frequency.setValueAtTime(880, ctx.currentTime + 0.12);
+      gain2.gain.setValueAtTime(0.15, ctx.currentTime + 0.12);
+      gain2.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.32);
+      osc2.connect(gain2);
+      gain2.connect(ctx.destination);
+      osc2.start(ctx.currentTime + 0.12);
+      osc2.stop(ctx.currentTime + 0.32);
+    } catch (err) {
+      console.error('Failed to play notification sound:', err);
+    }
+  };
 
   useEffect(() => {
     const q = query(collection(db, 'orders'), orderBy('createdAt', 'desc'));
@@ -33,6 +69,23 @@ export default function OrdersPage() {
       snapshot.forEach((doc) => {
         items.push({ id: doc.id, ...doc.data() } as Order);
       });
+
+      if (!isInitialLoad.current) {
+        const addedChanges = snapshot.docChanges().filter(change => change.type === 'added');
+        if (addedChanges.length > 0) {
+          playNotificationSound();
+          const newIds = addedChanges.map(change => change.doc.id);
+          setNewOrderIds(prev => [...prev, ...newIds]);
+
+          // Auto clear highlight after 10 seconds
+          setTimeout(() => {
+            setNewOrderIds(prev => prev.filter(id => !newIds.includes(id)));
+          }, 10000);
+        }
+      } else {
+        isInitialLoad.current = false;
+      }
+
       setOrders(items);
       setLoading(false);
     });
@@ -74,7 +127,7 @@ export default function OrdersPage() {
             </thead>
             <tbody>
               {orders.map(o => (
-                <tr key={o.id}>
+                <OrderRow key={o.id} $isNew={newOrderIds.includes(o.id)}>
                   <td>{o.id.slice(0, 8)}...</td>
                   <td><strong>{o.shippingDetails?.name || 'Unknown'}</strong></td>
                   <td>{o.shippingDetails?.city || '-'}</td>
@@ -93,7 +146,7 @@ export default function OrdersPage() {
                   <td>
                     <ViewBtn onClick={() => { setSelectedOrder(o); setModalOpen(true); }}>View</ViewBtn>
                   </td>
-                </tr>
+                </OrderRow>
               ))}
               {orders.length === 0 && (
                 <tr><td colSpan={6} style={{ textAlign: 'center' }}>No orders found.</td></tr>
@@ -127,8 +180,18 @@ export default function OrdersPage() {
                   <ItemList>
                     {selectedOrder.items.map((item, idx) => (
                       <ItemRow key={idx}>
-                        <span>{item.quantity || 1} x {item.name} {item.size ? `(Size: ${item.size})` : ''}</span>
-                        <span>₹{item.price?.toLocaleString()}</span>
+                        <ItemInfo>
+                          {item.image && (
+                            <ProductImage src={item.image} alt={item.name} />
+                          )}
+                          <ItemDetails>
+                            <ItemName>{item.name}</ItemName>
+                            <ItemMeta>
+                              Qty: {item.quantity || 1} {item.size ? `| Size: ${item.size}` : ''}
+                            </ItemMeta>
+                          </ItemDetails>
+                        </ItemInfo>
+                        <ItemPrice>₹{item.price?.toLocaleString()}</ItemPrice>
                       </ItemRow>
                     ))}
                   </ItemList>
@@ -188,7 +251,7 @@ const Table = styled.table`
   }
 
   th {
-    background: rgba(255, 255, 255, 0.02);
+    background: ${({ theme }) => theme.colors.tableHeaderBg};
     color: ${({ theme }) => theme.colors.textMuted};
     font-weight: 500;
   }
@@ -199,7 +262,7 @@ const Select = styled.select`
   border: 1px solid ${({ theme }) => theme.colors.border};
   border-radius: 4px;
   font-size: 13px;
-  background: rgba(255, 255, 255, 0.02);
+  background: ${({ theme }) => theme.colors.inputBg};
   color: ${({ theme }) => theme.colors.text};
   cursor: pointer;
 
@@ -305,6 +368,7 @@ const ItemList = styled.div`
 const ItemRow = styled.div`
   display: flex;
   justify-content: space-between;
+  align-items: center;
   padding: 12px 16px;
   border-bottom: 1px solid ${({ theme }) => theme.colors.border};
   font-size: 14px;
@@ -312,5 +376,57 @@ const ItemRow = styled.div`
   
   &:last-child {
     border-bottom: none;
+  }
+`;
+
+const ItemInfo = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 12px;
+`;
+
+const ProductImage = styled.img`
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid ${({ theme }) => theme.colors.border};
+  background: ${({ theme }) => theme.colors.badgeBg};
+`;
+
+const ItemDetails = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+`;
+
+const ItemName = styled.span`
+  font-weight: 500;
+  color: ${({ theme }) => theme.colors.text};
+`;
+
+const ItemMeta = styled.span`
+  font-size: 12px;
+  color: ${({ theme }) => theme.colors.textMuted};
+`;
+
+const ItemPrice = styled.span`
+  font-weight: 600;
+  color: ${({ theme }) => theme.colors.text};
+`;
+
+const OrderRow = styled.tr<{ $isNew?: boolean }>`
+  background: ${({ $isNew }) => $isNew ? 'rgba(212, 175, 55, 0.15) !important' : 'transparent'};
+  animation: ${({ $isNew }) => $isNew ? 'pulseGold 2s infinite ease-in-out' : 'none'};
+  transition: background-color 0.5s ease;
+
+  @keyframes pulseGold {
+    0% { background-color: rgba(212, 175, 55, 0.08); }
+    50% { background-color: rgba(212, 175, 55, 0.22); }
+    100% { background-color: rgba(212, 175, 55, 0.08); }
+  }
+
+  &:hover {
+    background: ${({ theme }) => theme.colors.hoverBg} !important;
   }
 `;

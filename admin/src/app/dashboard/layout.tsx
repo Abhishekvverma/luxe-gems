@@ -5,13 +5,36 @@ import styled from 'styled-components';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
-import { LogOut, LayoutDashboard, Package, ShoppingBag, Users, Tag, Diamond, Grid, Bell, ChevronLeft, ChevronRight } from 'lucide-react';
+import { LogOut, LayoutDashboard, Package, ShoppingBag, Users, Tag, Diamond, Grid, Bell, ChevronLeft, ChevronRight, Sun, Moon, Settings } from 'lucide-react';
 import { NotificationListener } from '@/components/NotificationListener';
+import { useThemeMode } from '@/styles/ThemeClientProvider';
+import { doc, getDoc } from 'firebase/firestore';
+import { db } from '@/firebase/config';
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { logout, user } = useAuth();
   const [isCollapsed, setIsCollapsed] = React.useState(false);
+  const { themeMode, toggleTheme } = useThemeMode();
+  const [shopName, setShopName] = React.useState('Swarnika');
+
+  React.useEffect(() => {
+    const fetchShopConfig = async () => {
+      try {
+        const docRef = doc(db, 'settings', 'shop_config');
+        const docSnap = await getDoc(docRef);
+        if (docSnap.exists()) {
+          const data = docSnap.data();
+          if (data.shopName) {
+            setShopName(data.shopName);
+          }
+        }
+      } catch (err) {
+        console.error('Error fetching shop config in admin layout:', err);
+      }
+    };
+    fetchShopConfig();
+  }, []);
 
   const navItems = [
     { label: 'Overview', path: '/dashboard', exact: true, icon: <LayoutDashboard size={20} /> },
@@ -21,7 +44,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     { label: 'Coupons', path: '/dashboard/coupons', icon: <Tag size={20} /> },
     { label: 'Users', path: '/dashboard/users', icon: <Users size={20} /> },
     { label: 'Notifications', path: '/dashboard/notifications', icon: <Bell size={20} /> },
+    { label: 'Settings', path: '/dashboard/settings', icon: <Settings size={20} /> },
   ];
+
 
   return (
     <Container>
@@ -31,7 +56,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <LogoArea $collapsed={isCollapsed}>
             <LogoIcon>✨</LogoIcon>
             <LogoText $collapsed={isCollapsed}>
-              <Logo>Swarnika</Logo>
+              <Logo>{shopName}</Logo>
               <RoleBadge>Administrator</RoleBadge>
             </LogoText>
           </LogoArea>
@@ -74,7 +99,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         <TopBar>
           <TopBarTitle>Welcome back, Admin</TopBarTitle>
           <TopBarActions>
-             <UserAvatar $small>{user?.email?.charAt(0).toUpperCase() || 'A'}</UserAvatar>
+            <ThemeToggle onClick={toggleTheme} aria-label="Toggle Theme">
+              {themeMode === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+            </ThemeToggle>
+            <UserAvatar $small>{user?.email?.charAt(0).toUpperCase() || 'A'}</UserAvatar>
           </TopBarActions>
         </TopBar>
         <ContentArea>
@@ -234,7 +262,7 @@ const NavLink = styled(Link)<{ $active?: boolean; $collapsed: boolean }>`
   white-space: nowrap;
 
   &:hover {
-    background: ${({ $active, theme }) => $active ? '' : 'rgba(255,255,255,0.03)'};
+    background: ${({ $active, theme }) => $active ? '' : theme.colors.hoverBg};
     color: ${({ $active, theme }) => $active ? theme.colors.secondary : theme.colors.primary};
     
     ${IconWrapper} {
@@ -257,9 +285,9 @@ const UserProfile = styled.div<{ $collapsed: boolean }>`
   gap: 12px;
   justify-content: ${({ $collapsed }) => $collapsed ? 'center' : 'flex-start'};
   padding: ${({ $collapsed }) => $collapsed ? '8px' : '12px'};
-  background: rgba(255,255,255,0.02);
+  background: ${({ theme }) => theme.colors.inputBg};
   border-radius: ${({ theme }) => theme.borderRadius.md};
-  border: 1px solid rgba(255,255,255,0.05);
+  border: 1px solid ${({ theme }) => theme.colors.border};
 `;
 
 const UserAvatar = styled.div<{ $small?: boolean }>`
@@ -338,7 +366,7 @@ const TopBar = styled.header`
   justify-content: space-between;
   padding: 0 40px;
   border-bottom: 1px solid ${({ theme }) => theme.colors.border};
-  background: rgba(18, 18, 20, 0.8);
+  background: ${({ theme }) => theme.colors.topBarBg};
   backdrop-filter: blur(12px);
   position: sticky;
   top: 0;
@@ -361,4 +389,29 @@ const ContentArea = styled.div`
   padding: 40px;
   flex: 1;
   animation: fadeIn 0.4s ease-in-out;
+`;
+
+const ThemeToggle = styled.button`
+  background: ${({ theme }) => theme.colors.inputBg};
+  border: 1px solid ${({ theme }) => theme.colors.border};
+  color: ${({ theme }) => theme.colors.primary};
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all ${({ theme }) => theme.transitions.fast};
+  outline: none;
+
+  &:hover {
+    background: ${({ theme }) => theme.colors.border};
+    transform: scale(1.08) rotate(15deg);
+    color: ${({ theme }) => theme.colors.primaryDark};
+  }
+
+  svg {
+    transition: transform 0.3s ease;
+  }
 `;

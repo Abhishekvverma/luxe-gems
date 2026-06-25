@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import styled from 'styled-components';
-import { collection, getCountFromServer } from 'firebase/firestore';
+import { collection, getCountFromServer, doc, getDoc } from 'firebase/firestore';
 import { db } from '@/firebase/config';
 import { Package, ShoppingBag, Users, TrendingUp } from 'lucide-react';
 
@@ -12,10 +12,11 @@ export default function DashboardOverview() {
     orders: 0,
     users: 0,
   });
+  const [shopName, setShopName] = useState('Swarnika');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchStats = async () => {
+    const fetchStatsAndConfig = async () => {
       try {
         const productsCount = await getCountFromServer(collection(db, 'products'));
         const ordersCount = await getCountFromServer(collection(db, 'orders'));
@@ -26,14 +27,23 @@ export default function DashboardOverview() {
           orders: ordersCount.data().count,
           users: usersCount.data().count,
         });
+
+        const docRef = doc(db, 'settings', 'shop_config');
+        const docSnap = await getDoc(docRef);
+        if (docSnap.exists()) {
+          const data = docSnap.data();
+          if (data.shopName) {
+            setShopName(data.shopName);
+          }
+        }
       } catch (error) {
-        console.error("Error fetching stats:", error);
+        console.error("Error fetching overview details:", error);
       } finally {
         setLoading(false);
       }
     };
 
-    fetchStats();
+    fetchStatsAndConfig();
   }, []);
 
   return (
@@ -41,7 +51,7 @@ export default function DashboardOverview() {
       <Header>
         <div>
           <Title>Dashboard Overview</Title>
-          <Subtitle>Real-time metrics for Swarnika</Subtitle>
+          <Subtitle>Real-time metrics for {shopName}</Subtitle>
         </div>
         <DatePill>
           {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
@@ -101,7 +111,7 @@ const Header = styled.div`
 
 const Title = styled.h1`
   font-size: 28px;
-  color: ${({ theme }) => theme.colors.white};
+  color: ${({ theme }) => theme.colors.text};
   margin-bottom: 8px;
   font-weight: 600;
   letter-spacing: -0.5px;
@@ -114,7 +124,7 @@ const Subtitle = styled.p`
 
 const DatePill = styled.div`
   padding: 8px 16px;
-  background: rgba(255, 255, 255, 0.03);
+  background: ${({ theme }) => theme.colors.inputBg};
   border: 1px solid ${({ theme }) => theme.colors.border};
   border-radius: 20px;
   font-size: 13px;
@@ -157,7 +167,7 @@ const StatCard = styled.div<{ $delay: string }>`
   &:hover {
     transform: translateY(-4px);
     border-color: rgba(212, 175, 55, 0.3);
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+    box-shadow: ${({ theme }) => theme.shadows.lg};
 
     &::before {
       opacity: 1;

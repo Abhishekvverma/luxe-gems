@@ -196,7 +196,7 @@ const Input = styled.input`
   border-radius: 6px;
   font-size: 14px;
   font-family: inherit;
-  background: rgba(255, 255, 255, 0.02);
+  background: ${({ theme }) => theme.colors.inputBg};
   color: ${({ theme }) => theme.colors.text};
 
   &:focus {
@@ -242,7 +242,7 @@ const Table = styled.table`
   }
 
   th {
-    background: rgba(255, 255, 255, 0.02);
+    background: ${({ theme }) => theme.colors.tableHeaderBg};
     color: ${({ theme }) => theme.colors.textMuted};
     font-weight: 500;
   }
@@ -259,7 +259,7 @@ const StatusBadge = styled.span<{ $active: boolean }>`
 const LoadingText = styled.div`
   padding: 40px;
   text-align: center;
-  color: #666;
+  color: ${({ theme }) => theme.colors.textMuted};
 `;
 
 const DeleteBtn = styled.button`
