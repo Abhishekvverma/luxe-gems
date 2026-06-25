@@ -1,0 +1,74 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper to check if user is admin
+    function isAdmin() {
+      return request.auth != null &&
+        exists(/databases/$(database)/documents/admin/$(request.auth.uid));
+    }
+    
+    // 1. Allow admins login check
+    match /admin/{adminId} {
+      allow read: if request.auth != null && request.auth.uid == adminId;
+      allow write: if false; 
+    }
+
+    // 2. Products
+    match /products/{productId} {
+      allow read: if true; // anyone can read products
+      allow write: if isAdmin(); // only admins can add/edit products
+    }
+
+    // 3. Categories (NEW: Added for dynamic app loading)
+    match /categories/{categoryId} {
+      allow read: if true; 
+      allow write: if isAdmin(); 
+    }
+
+    // 4. Banners (NEW: Added for dynamic app loading)
+    match /banners/{bannerId} {
+      allow read: if true; 
+      allow write: if isAdmin(); 
+    }
+
+    // 5. Orders
+    match /orders/{orderId} {
+      allow create: if (request.auth != null && request.resource.data.userId == request.auth.uid) || isAdmin();
+      
+      // Fixed: added rule so users can't 'transfer' orders by secretly mutating the userId field
+      allow read, delete: if (request.auth != null && resource.data.userId == request.auth.uid) || isAdmin();
+      allow update: if (request.auth != null && resource.data.userId == request.auth.uid && request.resource.data.userId == request.auth.uid) || isAdmin();
+    }
+
+    // 6. Users
+    match /users/{userId} {
+      // Allows reading/writing the main user document (enables db.collection('users') queries to work)
+      allow read, write: if (request.auth != null && request.auth.uid == userId) || isAdmin();
+      
+      // Matches all subcollections inside the user document (cart, wishlist, etc.)
+      match /{document=**} {
+        allow read, write: if (request.auth != null && request.auth.uid == userId) || isAdmin();
+      }
+    }
+
+    // 7. Coupons
+    match /coupons/{couponId} {
+      allow read: if true; // anyone can read coupons to apply them in checkout
+      allow write: if isAdmin(); // only admins can create or delete coupons
+    }
+
+    // 8. Bookings (NEW: Added to resolve booking permissions error)
+    match /bookings/{bookingId} {
+      allow create: if (request.auth != null && request.resource.data.userId == request.auth.uid) || isAdmin();
+      allow read, delete: if (request.auth != null && resource.data.userId == request.auth.uid) || isAdmin();
+      allow update: if (request.auth != null && resource.data.userId == request.auth.uid && request.resource.data.userId == request.auth.uid) || isAdmin();
+    }
+
+    // 9. Shop Config Settings
+    match /settings/{settingsId} {
+      allow read: if true; 
+      allow write: if isAdmin(); 
+    }
+  }
+}
